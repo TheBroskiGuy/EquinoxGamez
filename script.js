@@ -1,6 +1,10 @@
-// Add your games here; replace image paths with image URLs or data URLs
+// Add your games here; point `url` to each game's page (e.g., "equiGD.html")
 const games = [
-  { name: "Game One", image: "", url: "#game-1" },
+  {
+    name: "Geometry Dash",
+    image: "https://i.ibb.co/whJH4hsG/Geometry-Dash-Icon.jpg",
+    url: "equiGD.html"
+  },
   { name: "Game Two", image: "", url: "#game-2" },
   { name: "Game Three", image: "", url: "#game-3" },
   { name: "Game Four", image: "", url: "#game-4" },
@@ -11,6 +15,39 @@ const games = [
   { name: "Game Nine", image: "", url: "#game-9" },
   { name: "Game Ten", image: "", url: "#game-10" }
 ];
+
+// Injects the equinox top bar on any page that doesn't already have one
+function ensureTopBar() {
+  if (document.querySelector(".topbar")) return;
+
+  const header = document.createElement("header");
+  header.className = "topbar";
+  header.innerHTML = `
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" id="brand-link">
+        <img src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/equinoxlogo.png" alt="equinox logo">
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html#home" class="nav-item" data-view="home">Home</a>
+
+        <div class="nav-dropdown" id="games-dropdown">
+          <button type="button" class="nav-item" id="games-btn" aria-expanded="false" aria-controls="games-menu">
+            Games
+          </button>
+          <div class="dropdown-menu" id="games-menu" role="menu"></div>
+        </div>
+
+        <a href="index.html#rankings" class="nav-item" data-view="rankings">Rankings</a>
+        <a href="index.html#about" class="nav-item" data-view="about">About Me</a>
+      </nav>
+    </div>
+  `;
+
+  if (document.body) {
+    document.body.prepend(header);
+  }
+}
 
 // Fallback placeholder image when a game has no image set yet
 function makePlaceholderImage(index) {
@@ -87,87 +124,126 @@ function getBottomContrastColor(img, tileEl) {
   }
 }
 
-const tileGrid = document.getElementById("tile-grid");
+function initApp() {
+  ensureTopBar();
 
-games.forEach((game, idx) => {
-  const tile = document.createElement("a");
-  tile.className = "game-tile";
-  tile.href = game.url || "#";
+  const tileGrid = document.getElementById("tile-grid");
+  if (tileGrid) {
+    games.forEach((game, idx) => {
+      const tile = document.createElement("a");
+      tile.className = "game-tile";
+      tile.href = game.url || "#";
 
-  const img = document.createElement("img");
-  img.alt = game.name;
-  if (game.image && /^https?:\/\//i.test(game.image)) {
-    img.crossOrigin = "anonymous";
-  }
-  img.src = game.image || makePlaceholderImage(idx);
+      const img = document.createElement("img");
+      img.alt = game.name;
+      if (game.image && /^https?:\/\//i.test(game.image)) {
+        img.crossOrigin = "anonymous";
+      }
+      img.src = game.image || makePlaceholderImage(idx);
 
-  const label = document.createElement("span");
-  label.className = "game-label";
-  label.textContent = game.name;
+      const label = document.createElement("span");
+      label.className = "game-label";
+      label.textContent = game.name;
 
-  const updateContrast = () => {
-    const chosenColor = getBottomContrastColor(img, tile);
-    tile.style.setProperty("--label-color", chosenColor);
-  };
+      const updateContrast = () => {
+        const chosenColor = getBottomContrastColor(img, tile);
+        tile.style.setProperty("--label-color", chosenColor);
+      };
 
-  img.addEventListener("load", updateContrast);
-  tile.addEventListener("mouseenter", updateContrast);
-  tile.addEventListener("focus", updateContrast);
+      img.addEventListener("load", updateContrast);
+      tile.addEventListener("mouseenter", updateContrast);
+      tile.addEventListener("focus", updateContrast);
 
-  if (img.complete) {
-    updateContrast();
-  }
+      if (img.complete) {
+        updateContrast();
+      }
 
-  tile.appendChild(img);
-  tile.appendChild(label);
-  tileGrid.appendChild(tile);
-});
-
-// Top bar navigation switching
-const navButtons = document.querySelectorAll(".nav-item[data-view]");
-const views = document.querySelectorAll(".view");
-const gamesDropdown = document.getElementById("games-dropdown");
-const gamesBtn = document.getElementById("games-btn");
-const brandLink = document.getElementById("brand-link");
-
-function showView(viewName) {
-  views.forEach((v) => v.classList.remove("active"));
-  navButtons.forEach((b) => b.classList.remove("active"));
-
-  const targetView = document.getElementById(`view-${viewName}`);
-  if (targetView) {
-    targetView.classList.add("active");
+      tile.appendChild(img);
+      tile.appendChild(label);
+      tileGrid.appendChild(tile);
+    });
   }
 
-  const activeBtn = document.querySelector(`.nav-item[data-view="${viewName}"]`);
-  if (activeBtn) {
-    activeBtn.classList.add("active");
+  const navItems = document.querySelectorAll(".nav-item[data-view]");
+  const views = document.querySelectorAll(".view");
+  const gamesDropdown = document.getElementById("games-dropdown");
+  const gamesBtn = document.getElementById("games-btn");
+  const brandLink = document.getElementById("brand-link");
+
+  function showView(viewName) {
+    if (!views.length) return;
+
+    views.forEach((v) => v.classList.remove("active"));
+    navItems.forEach((b) => b.classList.remove("active"));
+
+    const targetView = document.getElementById(`view-${viewName}`);
+    if (targetView) {
+      targetView.classList.add("active");
+    }
+
+    const activeBtn = document.querySelector(`.nav-item[data-view="${viewName}"]`);
+    if (activeBtn) {
+      activeBtn.classList.add("active");
+    }
+  }
+
+  // Handle view switching on index.html while letting cross-page links navigate normally
+  if (views.length) {
+    const initialHash = window.location.hash.replace("#", "");
+    if (["home", "rankings", "about"].includes(initialHash)) {
+      showView(initialHash);
+    }
+
+    navItems.forEach((item) => {
+      item.addEventListener("click", (e) => {
+        const targetViewName = item.dataset.view;
+        const href = item.getAttribute("href") || "";
+        const isSamePageLink = !href || href.startsWith("#") || href.startsWith("index.html#");
+
+        if (isSamePageLink && document.getElementById(`view-${targetViewName}`)) {
+          e.preventDefault();
+          showView(targetViewName);
+        }
+
+        if (gamesDropdown && gamesBtn) {
+          gamesDropdown.classList.remove("open");
+          gamesBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
+
+    if (brandLink) {
+      brandLink.addEventListener("click", (e) => {
+        const href = brandLink.getAttribute("href") || "";
+        if (href.startsWith("#") || href === "index.html") {
+          e.preventDefault();
+          showView("home");
+        }
+        if (gamesDropdown && gamesBtn) {
+          gamesDropdown.classList.remove("open");
+          gamesBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+  }
+
+  // Empty Games dropdown toggle on any page
+  if (gamesDropdown && gamesBtn) {
+    gamesBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = gamesDropdown.classList.toggle("open");
+      gamesBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", () => {
+      gamesDropdown.classList.remove("open");
+      gamesBtn.setAttribute("aria-expanded", "false");
+    });
   }
 }
 
-navButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    gamesDropdown.classList.remove("open");
-    gamesBtn.setAttribute("aria-expanded", "false");
-    showView(btn.dataset.view);
-  });
-});
-
-brandLink.addEventListener("click", (e) => {
-  e.preventDefault();
-  gamesDropdown.classList.remove("open");
-  gamesBtn.setAttribute("aria-expanded", "false");
-  showView("home");
-});
-
-// Empty Games dropdown toggle
-gamesBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  const isOpen = gamesDropdown.classList.toggle("open");
-  gamesBtn.setAttribute("aria-expanded", String(isOpen));
-});
-
-document.addEventListener("click", () => {
-  gamesDropdown.classList.remove("open");
-  gamesBtn.setAttribute("aria-expanded", "false");
-});
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
