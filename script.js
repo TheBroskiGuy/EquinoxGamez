@@ -1,9 +1,9 @@
-// Add your games here; point `url` to each game's page (e.g., "equiGD.html")
+// Add your games here; point `url` to each game's page (e.g., "Gamez/gd.html")
 const games = [
   {
     name: "Geometry Dash",
     image: "https://i.ibb.co/whJH4hsG/Geometry-Dash-Icon.jpg",
-    url: "equiGD.html"
+    url: "Gamez/gd.html"
   },
   { name: "Game Two", image: "", url: "#game-2" },
   { name: "Game Three", image: "", url: "#game-3" },
@@ -19,18 +19,20 @@ const games = [
 // Injects the equinox top bar on any page that doesn't already have one
 function ensureTopBar() {
   let header = document.querySelector(".topbar");
+  const isInGamezFolder = /\/gamez\//i.test(window.location.pathname);
+  const homeBase = isInGamezFolder ? "../index.html" : "index.html";
 
   if (!header) {
     header = document.createElement("header");
     header.className = "topbar";
     header.innerHTML = `
       <div class="topbar-inner">
-        <a href="index.html" class="brand" id="brand-link">
+        <a href="${homeBase}" class="brand" id="brand-link">
           <img src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/equinoxlogo.png" alt="equinox logo">
         </a>
 
         <nav class="nav-links" aria-label="Main navigation">
-          <a href="index.html#home" class="nav-item" data-view="home">Home</a>
+          <a href="${homeBase}#home" class="nav-item" data-view="home">Home</a>
 
           <div class="nav-dropdown" id="games-dropdown">
             <button type="button" class="nav-item" id="games-btn" aria-expanded="false" aria-controls="games-menu">
@@ -39,8 +41,8 @@ function ensureTopBar() {
             <div class="dropdown-menu" id="games-menu" role="menu"></div>
           </div>
 
-          <a href="index.html#rankings" class="nav-item" data-view="rankings">Rankings</a>
-          <a href="index.html#about" class="nav-item" data-view="about">About Me</a>
+          <a href="${homeBase}#rankings" class="nav-item" data-view="rankings">Rankings</a>
+          <a href="${homeBase}#about" class="nav-item" data-view="about">About Me</a>
         </nav>
       </div>
     `;
