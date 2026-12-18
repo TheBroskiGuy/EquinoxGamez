@@ -5,12 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>equinox</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/style.css">
+  <style>
+    .topbar-inner {
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .brand img {
+      max-height: 46px;
+      width: auto;
+      display: block;
+    }
+  </style>
 </head>
 <body>
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#home" class="brand" id="brand-link">equinox</a>
+      <a href="#home" class="brand" id="brand-link">
+        <img src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/equinoxlogo.png" alt="equinox logo">
+      </a>
 
       <nav class="nav-links" aria-label="Main navigation">
         <button type="button" class="nav-item active" data-view="home">Home</button>
