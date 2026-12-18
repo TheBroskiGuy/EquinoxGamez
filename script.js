@@ -16,23 +16,49 @@ const games = [
   { name: "Game Ten", image: "", url: "#game-10" }
 ];
 
-// Injects and forces the equinox top bar on any page that doesn't already have one
+// Resolves site root cleanly across custom domains, preview hosts, and subfolders
+function getSiteBaseUrl() {
+  const path = window.location.pathname;
+  const gamezMatch = path.match(/^(.*?\/)Gamez\//i);
+  if (gamezMatch) {
+    return `${window.location.origin}${gamezMatch[1]}`;
+  }
+  const folderPath = path.endsWith("/") ? path : path.replace(/[^/]*$/, "");
+  return `${window.location.origin}${folderPath}`;
+}
+
+function resolveSiteUrl(targetPath) {
+  if (!targetPath || targetPath.startsWith("#") || /^https?:\/\//i.test(targetPath)) {
+    return targetPath;
+  }
+  const cleanPath = targetPath.replace(/^\/+/, "");
+  return new URL(cleanPath, getSiteBaseUrl()).toString();
+}
+
+// Injects the equinox top bar only when explicitly enabled or forced across all pages
 function ensureTopBar() {
+  const forceTopBarOnAllPages = false;
+  const allowTopBar =
+    forceTopBarOnAllPages ||
+    window.EQUINOX_SHOW_TOPBAR === true ||
+    document.body?.hasAttribute("data-show-topbar");
+
+  if (!allowTopBar) return;
+
   let header = document.querySelector(".topbar");
-  const isInGamezFolder = /\/gamez\//i.test(window.location.pathname);
-  const homeBase = isInGamezFolder ? "../index.html" : "index.html";
+  const homeUrl = resolveSiteUrl("index.html");
 
   if (!header) {
     header = document.createElement("header");
     header.className = "topbar";
     header.innerHTML = `
       <div class="topbar-inner">
-        <a href="${homeBase}" class="brand" id="brand-link">
+        <a href="${homeUrl}" class="brand" id="brand-link">
           <img src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/equinoxlogo.png" alt="equinox logo">
         </a>
 
         <nav class="nav-links" aria-label="Main navigation">
-          <a href="${homeBase}#home" class="nav-item" data-view="home">Home</a>
+          <a href="${homeUrl}#home" class="nav-item" data-view="home">Home</a>
 
           <div class="nav-dropdown" id="games-dropdown">
             <button type="button" class="nav-item" id="games-btn" aria-expanded="false" aria-controls="games-menu">
@@ -41,8 +67,8 @@ function ensureTopBar() {
             <div class="dropdown-menu" id="games-menu" role="menu"></div>
           </div>
 
-          <a href="${homeBase}#rankings" class="nav-item" data-view="rankings">Rankings</a>
-          <a href="${homeBase}#about" class="nav-item" data-view="about">About Me</a>
+          <a href="${homeUrl}#rankings" class="nav-item" data-view="rankings">Rankings</a>
+          <a href="${homeUrl}#about" class="nav-item" data-view="about">About Me</a>
         </nav>
       </div>
     `;
@@ -71,12 +97,13 @@ function ensureTopBar() {
   }
 }
 
-// Forces any game embed container/element to resize into the exact space under the top bar
+// Resizes a game embed stage to fill available viewport height
 function setupGameEmbedViewport() {
   const stage = document.querySelector("[data-game-stage], #game-stage, #gd-area");
   if (!stage) return;
 
-  const embedUrl = stage.getAttribute("data-embed-url") || stage.getAttribute("data-src") || "";
+  const rawEmbedUrl = stage.getAttribute("data-embed-url") || stage.getAttribute("data-src") || "";
+  const embedUrl = rawEmbedUrl ? resolveSiteUrl(rawEmbedUrl) : "";
 
   document.documentElement.style.height = "100%";
   document.body.style.height = "100dvh";
@@ -105,7 +132,8 @@ function setupGameEmbedViewport() {
 
   const fitEmbed = () => {
     const topBar = document.querySelector(".topbar");
-    const barHeight = topBar ? topBar.getBoundingClientRect().height : 64;
+    const hasVisibleTopBar = topBar && topBar.getBoundingClientRect().height > 0 && getComputedStyle(topBar).display !== "none";
+    const barHeight = hasVisibleTopBar ? topBar.getBoundingClientRect().height : 0;
     const availableHeight = Math.max(0, window.innerHeight - barHeight);
 
     document.documentElement.style.setProperty("--topbar-height", `${barHeight}px`);
@@ -210,7 +238,7 @@ function initApp() {
     games.forEach((game, idx) => {
       const tile = document.createElement("a");
       tile.className = "game-tile";
-      tile.href = game.url || "#";
+      tile.href = resolveSiteUrl(game.url) || "#";
 
       const img = document.createElement("img");
       img.alt = game.name;
@@ -275,7 +303,7 @@ function initApp() {
       item.addEventListener("click", (e) => {
         const targetViewName = item.dataset.view;
         const href = item.getAttribute("href") || "";
-        const isSamePageLink = !href || href.startsWith("#") || href.startsWith("index.html#");
+        const isSamePageLink = !href || href.startsWith("#") || href.endsWith(`index.html#${targetViewName}`);
 
         if (isSamePageLink && document.getElementById(`view-${targetViewName}`)) {
           e.preventDefault();
@@ -292,7 +320,7 @@ function initApp() {
     if (brandLink) {
       brandLink.addEventListener("click", (e) => {
         const href = brandLink.getAttribute("href") || "";
-        if (href.startsWith("#") || href === "index.html") {
+        if (href.startsWith("#") || href.endsWith("index.html")) {
           e.preventDefault();
           showView("home");
         }
