@@ -18,35 +18,111 @@ const games = [
 
 // Injects the equinox top bar on any page that doesn't already have one
 function ensureTopBar() {
-  if (document.querySelector(".topbar")) return;
+  let header = document.querySelector(".topbar");
 
-  const header = document.createElement("header");
-  header.className = "topbar";
-  header.innerHTML = `
-    <div class="topbar-inner">
-      <a href="index.html" class="brand" id="brand-link">
-        <img src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/equinoxlogo.png" alt="equinox logo">
-      </a>
+  if (!header) {
+    header = document.createElement("header");
+    header.className = "topbar";
+    header.innerHTML = `
+      <div class="topbar-inner">
+        <a href="index.html" class="brand" id="brand-link">
+          <img src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/equinoxlogo.png" alt="equinox logo">
+        </a>
 
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html#home" class="nav-item" data-view="home">Home</a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="index.html#home" class="nav-item" data-view="home">Home</a>
 
-        <div class="nav-dropdown" id="games-dropdown">
-          <button type="button" class="nav-item" id="games-btn" aria-expanded="false" aria-controls="games-menu">
-            Games
-          </button>
-          <div class="dropdown-menu" id="games-menu" role="menu"></div>
-        </div>
+          <div class="nav-dropdown" id="games-dropdown">
+            <button type="button" class="nav-item" id="games-btn" aria-expanded="false" aria-controls="games-menu">
+              Games
+            </button>
+            <div class="dropdown-menu" id="games-menu" role="menu"></div>
+          </div>
 
-        <a href="index.html#rankings" class="nav-item" data-view="rankings">Rankings</a>
-        <a href="index.html#about" class="nav-item" data-view="about">About Me</a>
-      </nav>
-    </div>
-  `;
+          <a href="index.html#rankings" class="nav-item" data-view="rankings">Rankings</a>
+          <a href="index.html#about" class="nav-item" data-view="about">About Me</a>
+        </nav>
+      </div>
+    `;
 
-  if (document.body) {
-    document.body.prepend(header);
+    if (document.body) {
+      document.body.prepend(header);
+    }
   }
+
+  // Always force the top bar first in flex layouts and measure its exact height
+  header.style.order = "-1";
+  header.style.flexShrink = "0";
+  header.style.width = "100%";
+  header.style.zIndex = "100";
+
+  const syncTopBarHeight = () => {
+    const height = header.getBoundingClientRect().height || 64;
+    document.documentElement.style.setProperty("--topbar-height", `${height}px`);
+  };
+
+  syncTopBarHeight();
+  window.addEventListener("resize", syncTopBarHeight);
+
+  const logoImg = header.querySelector(".brand img");
+  if (logoImg) {
+    logoImg.addEventListener("load", syncTopBarHeight);
+  }
+}
+
+// Forces any game embed container/element to fill the exact space under the top bar
+function setupGameEmbedViewport() {
+  const stage = document.querySelector("[data-game-stage], #game-stage, #gd-area");
+  if (!stage) return;
+
+  const embedUrl = stage.getAttribute("data-embed-url") || stage.getAttribute("data-src") || "";
+
+  document.documentElement.style.height = "100%";
+  document.body.style.height = "100dvh";
+  document.body.style.margin = "0";
+  document.body.style.overflow = "hidden";
+  document.body.style.display = "flex";
+  document.body.style.flexDirection = "column";
+
+  stage.style.flex = "1 1 auto";
+  stage.style.width = "100%";
+  stage.style.minHeight = "0";
+  stage.style.position = "relative";
+  stage.style.overflow = "hidden";
+
+  let embedEl = stage.querySelector("iframe, embed, object, canvas");
+
+  if (!embedEl && embedUrl) {
+    embedEl = document.createElement("iframe");
+    embedEl.src = embedUrl;
+    embedEl.allowFullscreen = true;
+    embedEl.setAttribute("allowfullscreen", "");
+    stage.appendChild(embedEl);
+  } else if (embedEl && embedUrl && embedEl.tagName === "IFRAME" && !embedEl.src) {
+    embedEl.src = embedUrl;
+  }
+
+  const fitEmbed = () => {
+    const topBar = document.querySelector(".topbar");
+    const barHeight = topBar ? topBar.getBoundingClientRect().height : 64;
+    const availableHeight = Math.max(0, window.innerHeight - barHeight);
+
+    document.documentElement.style.setProperty("--topbar-height", `${barHeight}px`);
+    stage.style.height = `${availableHeight}px`;
+
+    if (embedEl) {
+      embedEl.style.width = "100%";
+      embedEl.style.height = "100%";
+      embedEl.style.maxWidth = "100%";
+      embedEl.style.maxHeight = "100%";
+      embedEl.style.border = "0";
+      embedEl.style.display = "block";
+    }
+  };
+
+  fitEmbed();
+  window.addEventListener("resize", fitEmbed);
+  window.addEventListener("load", fitEmbed);
 }
 
 // Fallback placeholder image when a game has no image set yet
@@ -126,6 +202,7 @@ function getBottomContrastColor(img, tileEl) {
 
 function initApp() {
   ensureTopBar();
+  setupGameEmbedViewport();
 
   const tileGrid = document.getElementById("tile-grid");
   if (tileGrid) {
@@ -187,7 +264,6 @@ function initApp() {
     }
   }
 
-  // Handle view switching on index.html while letting cross-page links navigate normally
   if (views.length) {
     const initialHash = window.location.hash.replace("#", "");
     if (["home", "rankings", "about"].includes(initialHash)) {
@@ -227,7 +303,6 @@ function initApp() {
     }
   }
 
-  // Empty Games dropdown toggle on any page
   if (gamesDropdown && gamesBtn) {
     gamesBtn.addEventListener("click", (e) => {
       e.stopPropagation();
