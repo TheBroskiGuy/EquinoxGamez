@@ -1,0 +1,162 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #051a22;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Top bar */
+.topbar {
+  background-color: #051a22;
+  border-bottom: 1px solid #102d38;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+}
+
+.brand {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+/* Right-side navigation */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  color: #d6e2e7;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 6px 4px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: #ffffff;
+}
+
+/* Dropdown container (empty for now) */
+.nav-dropdown {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 160px;
+  background-color: #051a22;
+  border: 1px solid #173c4a;
+  z-index: 200;
+}
+
+.nav-dropdown.open .dropdown-menu {
+  display: block;
+}
+
+/* Page views */
+.main-content {
+  width: 100%;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* 5 square images stacked edge-to-edge horizontally, continuing in rows */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  width: 100%;
+}
+
+.game-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  display: block;
+  text-decoration: none;
+  background-color: #09242e;
+  --label-color: #ffffff;
+  --fallback-scrim: rgba(0, 0, 0, 0.35);
+}
+
+.game-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Slides up from below the bottom edge on hover, slides back down when unhovered */
+.game-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 12px 14px;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.25;
+  color: var(--label-color);
+  background: var(--fallback-scrim);
+  transform: translateY(100%);
+  transition: transform 0.24s ease;
+  pointer-events: none;
+}
+
+.game-tile:hover .game-label,
+.game-tile:focus-visible .game-label {
+  transform: translateY(0);
+}
+
+/* Placeholder section */
+.placeholder-box {
+  padding: 32px 24px;
+}
+
+.placeholder-box h1 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.placeholder-box p {
+  color: #b7c9d1;
+  font-size: 14px;
+}
