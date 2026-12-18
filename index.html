@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>equinox</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand" id="brand-link">equinox</a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-view="home">Home</button>
+
+        <div class="nav-dropdown" id="games-dropdown">
+          <button type="button" class="nav-item" id="games-btn" aria-expanded="false" aria-controls="games-menu">
+            Games
+          </button>
+          <div class="dropdown-menu" id="games-menu" role="menu"></div>
+        </div>
+
+        <button type="button" class="nav-item" data-view="rankings">Rankings</button>
+        <button type="button" class="nav-item" data-view="about">About Me</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Home: 5-column square tile grid -->
+    <section id="view-home" class="view active">
+      <div class="tile-grid" id="tile-grid"></div>
+    </section>
+
+    <!-- Rankings placeholder -->
+    <section id="view-rankings" class="view">
+      <div class="placeholder-box">
+        <h1>Rankings</h1>
+        <p>Game of the day and top picks will go here.</p>
+      </div>
+    </section>
+
+    <!-- About Me (left blank for now) -->
+    <section id="view-about" class="view"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/script.js"></script>
+</body>
+</html>
