@@ -1,4 +1,4 @@
-// Add your games here; point `url` to each game's page (e.g., "Gamez/gd.html")
+// Game 1 is Geometry Dash pointing to Gamez/gd.html
 const games = [
   {
     name: "Geometry Dash",
@@ -16,7 +16,7 @@ const games = [
   { name: "Game Ten", image: "", url: "#game-10" }
 ];
 
-// Injects the equinox top bar on any page that doesn't already have one
+// Injects and forces the equinox top bar on any page that doesn't already have one
 function ensureTopBar() {
   let header = document.querySelector(".topbar");
   const isInGamezFolder = /\/gamez\//i.test(window.location.pathname);
@@ -52,7 +52,6 @@ function ensureTopBar() {
     }
   }
 
-  // Always force the top bar first in flex layouts and measure its exact height
   header.style.order = "-1";
   header.style.flexShrink = "0";
   header.style.width = "100%";
@@ -72,7 +71,7 @@ function ensureTopBar() {
   }
 }
 
-// Forces any game embed container/element to fill the exact space under the top bar
+// Forces any game embed container/element to resize into the exact space under the top bar
 function setupGameEmbedViewport() {
   const stage = document.querySelector("[data-game-stage], #game-stage, #gd-area");
   if (!stage) return;
