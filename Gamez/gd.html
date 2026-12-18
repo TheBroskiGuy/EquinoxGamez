@@ -1,14 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Geometry Dash — equinox</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@main/style.css">
-</head>
-<body>
-  <main id="gd-area" data-game-stage>
-    <!DOCTYPE html><html lang="en"><head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #000;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  #menu-screen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    overflow: hidden;
+  }
+
+  .action-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 320px;
+    padding: 16px 44px;
+    border-radius: 0;
+    border: 2px solid transparent;
+    border-image-slice: 1;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .action-btn:hover {
+    transform: scale(1.05);
+  }
+
+  .action-btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-img {
+    display: block;
+    max-height: 24px;
+    width: auto;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  /* Top button: Dark blue (#191970) fading down to #19CACA */
+  #play-btn {
+    border-image-source: linear-gradient(to bottom, #191970, #19CACA);
+  }
+
+  /* Bottom button: Purple (#7c3aed) fading down to #87CBFF */
+  #new-tab-btn {
+    border-image-source: linear-gradient(to bottom, #7c3aed, #87CBFF);
+  }
+
+  #game-frame {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    margin: 0;
+    padding: 0;
+    background-color: #000;
+    overflow: hidden;
+  }
+</style>
+
+<div id="menu-screen">
+  <button id="play-btn" class="action-btn" type="button" aria-label="Play">
+    <img class="btn-img" src="https://i.ibb.co/GQpDtwFy/f6ca97f52598135b8a85345041f876af.png" alt="Play">
+  </button>
+
+  <button id="new-tab-btn" class="action-btn" type="button" aria-label="Open in new tab">
+    <img class="btn-img" src="https://i.ibb.co/4Zz35C6d/c156cc5de471a1efc42d5e98c2be5703.png" alt="Open in new tab">
+  </button>
+</div>
+
+<iframe
+  id="game-frame"
+  allow="fullscreen"
+  scrolling="no"
+></iframe>
+
+<template id="popup-template">
+  <!DOCTYPE html><html lang="en"><head>
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://raw.githubusercontent.com"><script async src="https://www.googletagmanager.com/gtag/js?id=G-8K9SYB8360"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-8K9SYB8360');</script><base href="https://cdn.jsdelivr.net/gh/Ale7208/geometry-dash-wasm/">
 <script>
@@ -4169,8 +4266,38 @@ document.addEventListener('pointerdown',firstPointerDown,true);
   });
 })();</script></body></html>
 
-  </main>
+</template>
 
-  <script src="https://cdn.jsdelivr.net/gh/TheBroskiGuy/EquinoxGamez@932806b/script.js"></script>
-</body>
-</html>
+<script>
+  document.getElementById("play-btn").addEventListener("click", () => {
+    const menu = document.getElementById("menu-screen");
+    const frame = document.getElementById("game-frame");
+
+    menu.style.display = "none";
+    frame.src = "https://gdwebportbyale7208.vrdocoolrobloxian.workers.dev/";
+    frame.style.display = "block";
+  });
+
+  document.getElementById("new-tab-btn").addEventListener("click", () => {
+    const win = window.open("about:blank", "_blank");
+    if (!win) return;
+
+    const tpl = document.getElementById("popup-template");
+    const bodyHtml = tpl ? tpl.innerHTML : "";
+
+    const popupHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Search - Microsoft Bing</title>
+  <link rel="icon" href="https://www.bing.com/sa/simg/favicon-trans-bg-blue-mg-png.png">
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(popupHtml);
+    win.document.close();
+    win.document.title = "Search - Microsoft Bing";
+  });
+</script>
